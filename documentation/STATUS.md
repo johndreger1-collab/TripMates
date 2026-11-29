@@ -1,25 +1,31 @@
 # Status — Tripmates (formerly Rugby Trip Companion)
 
-*Last updated: 11 November 2026, Phase R0 (live code pulled with `clasp clone`
-and committed as a baseline; defects 1-5, 10 and 11 fixed). Update this file at the
-end of every phase.
+*Last updated: 29 November 2026: rebuild planned (B0 docs). Update this file at
+the end of every phase.*
 
 ## One-line summary
 
-The original Apps Script app is **feature-complete through Phase 7 (v1.1)**,
-every file passes a syntax check, and the owner has tested Phases 0-7 on phones.
-A handful of small defects are listed below. The next trip is in **early March
-2027**, so there is time to migrate first; the old app stays as the fallback.
-R0 is complete (14 Nov 2026): the live code is in GitHub (`apps-script/`), the
-old app's small defects are fixed and Edit trip is added. Next: Phase R1.
+**Rebuild decided (D22).** Tripmates is being rebuilt from scratch on Level UP's
+framework: React PWA on GitHub Pages, a minimal Apps Script API bound to a new
+spreadsheet, and shared TypeScript rules (ARCHITECTURE v4, PHASES B0-B12). Only
+places are copied from the old sheet (D27).
+
+The **old app** is feature-complete through Phase 7 plus R0 (defects fixed,
+Edit trip added), phone-tested, deployed, and is the **fallback for the
+early-March 2027 trip**. Its code is now in `legacy/apps-script/` (moved
+unchanged; push it from there). R1 (the migration spike) was not started; its
+tests move to B1.
+
+**Next: B0** — owner reviews this documentation PR; then the workspace skeleton.
+B1 needs the Google OAuth client ID (SETUP §2).
 
 ## Repository
 
 `https://github.com/johndreger1-collab/TripMates` (public, default branch
-`main`). GitHub Pages will serve it at
+`main`). GitHub Pages (from `main` `/docs`) will serve it at
 `https://johndreger1-collab.github.io/TripMates/`; the path is case-sensitive.
 
-## Where the live app lives
+## Where the old app lives (fallback until B9)
 
 One Google spreadsheet in the owner's Drive is both the database and the home of
 the code: the Apps Script project is **bound to it** (Extensions → Apps Script).
@@ -29,7 +35,7 @@ deliberately not recorded in this public repo.
 Manifest: V8, time zone Europe/London, web app `executeAs: USER_ACCESSING`,
 `access: ANYONE`.
 
-Files (19; in `apps-script/` the `.gs` files are saved as `.js`, see D19): `appsscript.json`, `Code.gs`, `Setup.gs`, `Auth.gs`, `Data.gs`,
+Files (19; in `legacy/apps-script/` the `.gs` files are saved as `.js`, see D19): `appsscript.json`, `Code.gs`, `Setup.gs`, `Auth.gs`, `Data.gs`,
 `Geo.gs`, `Tests.gs`, `Index.html`, `Styles.html`, `Map.html`, `Client.html`,
 `AddPlace.html`, `Rate.html`, `Live.html`, `Route.html`, `Home.html`,
 `Tools.html`, `Extras.html`, `Phase1Check.html`.
@@ -71,7 +77,7 @@ creation (`updateTrip`).
 - `MaxWaypoints=9`.
 - Google Maps short links are kept for "View in Google Maps" but not resolved to a pin.
 - The food nudge is per phone: each person's own tally since their last food entry.
-- Renamed **Tripmates**; adding Family / General trip types and event-day mode in R12 (D16-D18).
+- Renamed **Tripmates**; adding Family / General trip types and event-day mode in B12 (D16-D18).
 - Route "Mark visited" also marks the place Been (D14).
 
 ## Defects found in the live scripts (11 Nov 2026)
@@ -125,20 +131,37 @@ floating button; `cleanupTestData_` now deletes `Routes` rows.
 
 ## Open items (owner to answer)
 
-1. ~~When is the next trip?~~ **Early March 2027.** Migrate first; keep the old
-   app deployed and working as a fallback until R9 passes.
+1. ~~When is the next trip?~~ **Early March 2027.** Rebuild first; keep the old
+   app deployed and working as a fallback until B9 passes.
 2. ~~Phone tests for Phases 4-7?~~ **Done** (owner). Confirm S6 was included.
 3. Lodging for the March trip (needed for Get me home).
 4. Fixture and kickoff time.
 5. ~~Should route "Mark visited" also mark the place Been?~~ **Yes** (D14).
-6. ~~Level UP source~~ This app gets **its own new repo** (owner will create it).
-   Level UP is a separate app, used only as a style reference. If Claude Code
-   can read Level UP's source folder, it copies the conventions; if not, it uses
-   the defaults in ARCHITECTURE.md. Nothing waits on this.
-7. The Android phone test is still outstanding for S1 (location), unless the
+6. ~~Level UP source~~ Level UP's Apps Script project was read (D23); its
+   TypeScript sources are not available, but the generated file shows the
+   structure. Nothing waits on this.
+7. The Android phone test is still outstanding for S1 (location); B1 test S13 covers it, unless the
    Phase 4-7 tests covered an Android phone.
+8. Google OAuth client ID for Tripmates (SETUP §2), needed for B1.
+9. GitHub Pages: Settings → Pages → Deploy from a branch → `main` `/docs` (B0/B1).
+10. Approve creating the new spreadsheet with `clasp create` (B2).
 
 ## Next phase and schedule
+
+**Next: B0** (documentation approved, then the workspace skeleton).
+
+| By | Phases |
+|---|---|
+| mid December | B0 skeleton, B1 spike (sign-in, session, API, PWA, polling on both phones) |
+| early January | B2 server foundation (new sheet, copy places), B3 web shell and deploy |
+| early February | B4 map and list, B5 ratings, B6 live sync, B7 routes, B8 trip tools |
+| **15 February** | **B9 cutover and acceptance on two phones** |
+| late February | Verify the Library for Edinburgh, load the March trip, freeze changes |
+
+If B9 has not passed by 15 February, use the old app for the trip and finish
+afterwards. B10 (offline) is optional before March; B11 and B12 come after.
+
+## History: R0 (old app, complete)
 
 **R0: Repository baseline: complete (14 Nov 2026).**
 
@@ -155,24 +178,3 @@ floating button; `cleanupTestData_` now deletes `Routes` rows.
 - A new deployment version is live, so the phones run all of the above.
 - Still to do: the owner is checking the 27 Edinburgh rows the Phase 6 test
   added to the Seed tab (defect 12).
-
-**Next: R1** (spike: sign-in, API, PWA on both phones). It needs the Google
-Cloud OAuth client from SETUP §2.
-
-Skip R0b; the old app is tested and is the fallback.
-
-Suggested schedule for an early-March trip (about 16 weeks):
-
-| By | Phases |
-|---|---|
-| end of November | R0 baseline, R1 spike (sign-in, PWA, polling on both phones) |
-| mid December | R2 API layer, R3 web shell and deploy pipeline |
-| end of January | R4 map and list, R5 ratings, R6 live sync, R7 routes |
-| mid February | R8 trip tools, R11 Phase 7 extras, **R9 cutover and acceptance on two phones** |
-| late February | Verify the seed list for the trip city, load the trip, freeze changes |
-
-R12 (trip types and event-day mode for family travel) comes after R9; do it
-in March after the trip if February is tight.
-
-If R9 has not passed by mid February, use the old app for the trip and finish
-afterwards. R10 (offline) is optional before March.

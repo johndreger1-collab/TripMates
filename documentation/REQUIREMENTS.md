@@ -1,11 +1,18 @@
-# Tripmates — Requirements (v3)
+# Tripmates — Requirements (v4)
+
+**v4 changes from v3 (29 Nov 2026):** the app is rebuilt from scratch on Level
+UP's framework (React PWA, minimal Apps Script API bound to a **new**
+spreadsheet, shared TypeScript rules; DECISIONS D22-D30). The features below
+are unchanged. Who may use the app is now a `Users` list as well as each trip's
+members (§3). Only places come across from the old sheet, into a Library (§14).
+Phase references are now B0-B12 (PHASES.md).
 
 **v3 changes from v2:** the front end moves to a static PWA on GitHub Pages
 using the Level UP framework; Apps Script becomes a JSON API; sign-in is Google
 Identity Services with server-side token checks; the Sheet is no longer shared
 with members; the app is renamed **Tripmates** and widened from rugby trips to
 family and general travel, with trip types and event-day mode (§4.6, §8;
-built in Phase R12). Decisions taken during Phases 0-7 are folded in (marked *[decided]*).
+built in Phase B12). Decisions taken during Phases 0-7 are folded in (marked *[decided]*).
 Everything is still free. Hosting, auth and API details are in ARCHITECTURE.md;
 the build order is in PHASES.md.
 
@@ -48,7 +55,7 @@ accounts or ratings; app store release.
 
 ### MVP
 1. Trips: create (city, dates, fixture, kickoff) and edit *[new in v3]*; add and remove members by Google email.
-2. Seed lists: copy a city's starter list into the trip and look up pins.
+2. Library: copy a city's places (starter lists and places copied from the old app) into the trip and look up pins.
 3. Add places three ways: search a name or address (then confirm or drag the
    pin), tap the map, or paste a Google Maps link.
 4. Places list and Leaflet map with score-coloured, numbered pins.
@@ -66,23 +73,26 @@ accounts or ratings; app store release.
 15. Sign in with Google; installable to the home screen *[new in v3]*.
 
 ### Version 1.1
-Already built in the old app (port in R11): "Search in Google Maps" shortcuts;
+Already built in the old app (rebuild in B11): "Search in Google Maps" shortcuts;
 food nudge and wind-down ranking; exact walking times for route legs; trip recap.
 Still to build: offline use (cached trip data, queued writes) *[moved up from
 "Later"; the PWA makes it possible]*; route auto-optimisation suggestion.
 
-### Version 1.2 (Phase R12, after cutover)
+### Version 1.2 (Phase B12, after cutover)
 Trip types (Rugby / Family / General) with criteria sets and per-type defaults
 (§4.6); event-day mode with several events per trip (§8).
 
 ### Later
-Scaling past about 10 people (swap `Data.gs` for a free-tier backend).
+Scaling past about 10 people (swap `Data.ts` for a free-tier backend).
 
 ## 3. Users and roles
 
 - **Owner:** creates trips; edits the trip, criteria and settings; adds and removes members.
 - **Member:** added by Google email. Adds places, rates, checks in, edits routes.
 - Everyone sees all ratings in the trip; each person can only add their own.
+- Who may use the app at all is decided by the `Users` tab (invited, active or
+  suspended); adding someone to a trip invites them automatically. The **app
+  owner** (`OWNER_EMAIL`) changes Settings and Criteria.
 - Who may use a trip is decided only by the server, from the Members tab.
 
 ## 4. Rating system
@@ -128,7 +138,7 @@ letter (H lodging, G ground, T station, A other), never rated.
 Default weight 1. A criterion with Active not TRUE or Weight 0 is hidden.
 Which trip types each row applies to is set by its `TripTypes` column (§4.6).
 
-### 4.6 Trip types and criteria sets *[new in v3, Phase R12]*
+### 4.6 Trip types and criteria sets *[new in v3, Phase B12]*
 Each trip has a **TripType**: `Rugby` (default; all existing trips),
 `Family` or `General`. The type sets:
 
@@ -140,7 +150,7 @@ Each trip has a **TripType**: `Rugby` (default; all existing trips),
 | Default chips | All categories | Restaurant, Grab & Go, Sights, Tastings | All categories |
 
 Criteria rows get a `TripTypes` column (comma list; blank = every type). After
-the R12 upgrade: guinness_temp, guinness_head, guinness_taste and
+the B12 upgrade: guinness_temp, guinness_head, guinness_taste and
 rugby_friendliness are `Rugby`; whiskey_selection (Pub), all Cocktails and
 Whisky_Bar rows are `Rugby,General`; everything else stays blank. New Family rows:
 
@@ -165,15 +175,14 @@ mixed into the blended score. Each person can only change their own value.
 
 ## 5. Data model
 
-See ARCHITECTURE §8 for the exact columns (current `Setup.gs` SCHEMA). Rules:
-UUID ids, ISO 8601 UTC timestamps, header row, one record per row, text columns
-formatted as plain text, text starting with `= + - @` stored safely,
-`initSpreadsheet()` only ever adds.
+See ARCHITECTURE §8 for the exact tabs and columns of the new spreadsheet
+(snake_case). Rules: UUID ids, ISO 8601 UTC timestamps, header row, one record
+per row, text columns formatted as plain text, text starting with `= + - @`
+stored safely, "Initialize missing schema safely" only ever adds.
 
 **Lodging, ground and stations** are Anchor places with `AnchorKind`
-(Lodging / Stadium / Station / Other) *[decided]*. The Trip's Venue/Lodging
-columns remain for compatibility; the trip venue coordinates still count as a
-ground for "Near the ground".
+(Lodging / Stadium / Station / Other) *[decided]*. The new Trips tab has no
+venue or lodging columns: a Stadium anchor is the ground for "Near the ground".
 
 **Multi-city trips:** each place has a City (defaults to the trip's city) *[decided]*.
 
@@ -191,23 +200,25 @@ ground for "Near the ground".
 `PacingFoodNudgeDrinks=4`, `PacingWindDownHour=21`, `Currency=GBP`,
 `WalkMetersPerMinute=80`, `DetourFactor=1.3`, `MatchDayWindowHoursBefore=6`,
 `MatchDayWindowHoursAfter=4`, `MaxWaypoints=9` *[decided]*, `LocalTags`, `MatchDayTags`.
-The `MatchDay…` keys and columns keep their names for compatibility; the app
-labels them "Event day" (§8).
+The `MatchDay…` setting keys keep their names; the Places column is
+`event_tags` (D30). The app labels them "Match day" on rugby trips and "Event
+day" otherwise (§8).
 Settings apply to every trip in the spreadsheet; only an owner of some trip may change them.
 
 ### 5.3 Tags
 Local: proper_boozer, tourist_trap, whisky_bar_real_list, locals_favourite,
-hidden_gem, great_guinness, plus (R12) kid_friendly, pram_friendly,
+hidden_gem, great_guinness, plus (B12) kid_friendly, pram_friendly,
 baby_changing, rainy_day, quiet_space. Event-day (stored as `MatchDayTags`):
 ticket_only, queue_risk, cash_only, away_fans_welcome, shows_live_rugby,
-good_overflow, closes_early_on_matchday, plus (R12) book_ahead, busy_after_event.
+good_overflow, closes_early_on_matchday, plus (B12) book_ahead, busy_after_event.
 Lists live in Settings and can grow. Tags are lowercase letters, numbers and underscores.
 
 ## 6. Backend contract
 
 The API actions and their access rules are in ARCHITECTURE §6. Every action
 verifies identity from the session (never from the request body) and checks
-membership or ownership first. Every write uses the script lock. Reads of heavy
+membership or ownership first. Every write uses the document lock and a
+`requestId`, so a retried write is not repeated. Reads of heavy
 tabs are cached for about 25 s and the cache is cleared on every write. Geocode
 results are cached by query for 6 hours.
 
@@ -246,10 +257,10 @@ Open in a new tab so the app keeps its state.
    drink stops (Pub, Whisky_Bar, Cocktails) in a row; dashed straight line on a
    map with numbered pins and the next stop highlighted; Open in Google Maps as
    one link or numbered legs; delete route (two taps).
-8. **Trip:** trip details (owner can edit, including trip type from R12); Tonight (tally buttons, undo, mood,
+8. **Trip:** trip details (owner can edit, including trip type from B12); Tonight (tally buttons, undo, mood,
    last drink); the group (each person's drinks, food, mood, last drink, where
    they are; hidden on Family trips unless switched on); recent activity;
-   events (R12: add, edit, remove; kind, name, start, optional end, venue);
+   events (B12: add, edit, remove; kind, name, start, optional end, venue);
    lodging and key places (+ Add lodging / venue / station); cities; members (owner adds/removes); add places in bulk (starter
    list, CSV); pins to review; settings (owner); switch trip; sign out.
 9. **Get me home:** the nearest pinned lodging (or chosen one), ~walk, Walk home
@@ -261,7 +272,7 @@ Open in a new tab so the app keeps its state.
 **Live sync:** every `RefreshSeconds`, without a full reload; pause while hidden.
 
 ## 8. Event-day mode (was match-day mode)
-A trip can hold several **events** *[R12; until then, the trip's single
+A trip can hold several **events** *[B12; until then, the trip's single
 Fixture and KickoffISO]*. Each event has a kind (Match, Concert, Show, Park
 day, Other), a name, a start time, an optional end time and an optional venue
 (an Anchor place; the Stadium anchor kind is labelled "Venue / ground").
@@ -309,7 +320,7 @@ in Google Maps; one shared `Notes` per place; personal notes per rating.
   turned on in v1.1; GitHub Pages and Apps Script deploys take a minute.
 
 ## 12. Spike results
-S1-S8 in STATUS.md. New S9-S15 in PHASES R1.
+S1-S8 in STATUS.md. New S9-S15 in PHASES B1.
 
 ## 13. Acceptance criteria (MVP)
 
@@ -330,7 +341,7 @@ S1-S8 in STATUS.md. New S9-S15 in PHASES R1.
 - [ ] Tags, hours note and notes save and display.
 - [ ] A Google account not in Members gets nothing back for any trip, and cannot open the Sheet.
 
-### 13.1 Acceptance criteria (Phase R12)
+### 13.1 Acceptance criteria (Phase B12)
 - [ ] I can create a Family trip; its rating form shows the Family criteria and no Guinness rows, and the drink tally is hidden.
 - [ ] Changing a trip's type leaves earlier ratings and scores unchanged.
 - [ ] I can add two events to a trip (e.g. a show and a park day); each switches event-day mode on for its own window, with its own name and venue.
@@ -338,10 +349,11 @@ S1-S8 in STATUS.md. New S9-S15 in PHASES R1.
 
 ## 14. Seed list (Edinburgh, rugby)
 The Edinburgh starter list (29 rows, all `VerifyFlag=Yes`, coordinates blank)
-is in `data/seed/edinburgh.csv` and also built into `Data.gs` as
-`STARTER_ROWS` (`loadStarterSeed()` in the editor). Import geocodes
-`Name, Area, City`, sets `CoordSource=Seed`, `CoordConfirmed=FALSE`, generates a
-search link, infers anchor kinds, and lists anything unmatched for a manual pin.
+is in `data/seed/edinburgh.csv`; B2 loads it into the **Library** tab, next to
+the places copied from the old app. Importing from the Library geocodes
+`name, area, city` for rows without a pin, sets `coord_source=Seed` and
+`coord_confirmed=FALSE` (places copied from the old app keep their pins and
+confirmation), generates a search link, infers anchor kinds, and lists anything unmatched for a manual pin.
 Re-verify before each trip.
 
 Edinburgh notes (confirm before the trip): Murrayfield is about 3 km west of the
